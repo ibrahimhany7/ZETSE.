@@ -1,142 +1,162 @@
-
 @extends('layout.app')
 
 @section('title', 'ZETSE')
 
 @section('content')
 
-    <!-- Page Heading -->
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    @php
+        $total = $tasks->count();
+        $done = $tasks->where('is_done', true)->count();
+        $pending = $total - $done;
+        $percent = $total > 0 ? round(($done / $total) * 100) : 0;
+        $recent = $tasks->sortByDesc('created_at')->take(5);
+    @endphp
 
-        <div>
-            <h3 class="fw-bold mb-2">Dashboard Overview</h3>
-            <p class="text-secondary small mb-0">
-                Welcome back! Here's what's happening with your tasks.
-            </p>
+    <!-- Hero -->
+    <div class="rounded-4 p-4 p-md-5 mb-4 text-white position-relative overflow-hidden"
+         style="background:linear-gradient(135deg,#7566ed 0%,#9a8dff 60%,#b4a9ff 100%);box-shadow:0 14px 30px rgba(117,102,237,.28)">
+
+        <div style="position:absolute;right:-50px;top:-50px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12)"></div>
+        <div style="position:absolute;right:90px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.1)"></div>
+
+        <div class="position-relative d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h3 class="fw-bold mb-2">Welcome back, {{ auth()->user()->name }} 👋</h3>
+                <p class="mb-0" style="opacity:.9">
+                    @if($total == 0)
+                        You have no tasks yet. Start by adding your first one.
+                    @else
+                        You have <strong>{{ $pending }}</strong> pending {{ $pending == 1 ? 'task' : 'tasks' }} and finished <strong>{{ $done }}</strong>.
+                    @endif
+                </p>
+            </div>
+
+         ~
         </div>
     </div>
-
 
     <!-- Statistics -->
     <div class="row g-3 mb-4">
 
         <div class="col-md-4">
-            <div class="content-card p-4 h-100">
-                <div class="d-flex justify-content-between">
-                    <span class="text-secondary small fw-semibold">Total Tasks</span>
-                    <i class="bi bi-layers fs-4" style="color:#7566ed"></i>
+            <div class="content-card p-4 h-100 d-flex align-items-center gap-3">
+                <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0"
+                     style="width:56px;height:56px;background:#efedff;color:#7566ed">
+                    <i class="bi bi-layers fs-3"></i>
                 </div>
-                <h2 class="fw-bold mt-3 mb-1">{{ $tasks->count() }}</h2>
-                <small class="text-secondary">All tasks</small>
+                <div>
+                    <div class="text-secondary small fw-semibold">Total Tasks</div>
+                    <h2 class="fw-bold mb-0">{{ $total }}</h2>
+                </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="content-card p-4 h-100">
-                <div class="d-flex justify-content-between">
-                    <span class="text-secondary small fw-semibold">Completed</span>
-                    <i class="bi bi-check-circle fs-4 text-success"></i>
+            <div class="content-card p-4 h-100 d-flex align-items-center gap-3">
+                <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0"
+                     style="width:56px;height:56px;background:#dcfce7;color:#16a34a">
+                    <i class="bi bi-check-circle fs-3"></i>
                 </div>
-                <h2 class="fw-bold mt-3 mb-1">
-                    {{ $tasks->where('is_done', true)->count() }}
-                </h2>
-                <small class="text-secondary">Finished tasks</small>
+                <div>
+                    <div class="text-secondary small fw-semibold">Completed</div>
+                    <h2 class="fw-bold mb-0">{{ $done }}</h2>
+                </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="content-card p-4 h-100">
-                <div class="d-flex justify-content-between">
-                    <span class="text-secondary small fw-semibold">Pending</span>
-                    <i class="bi bi-hourglass-split fs-4 text-warning"></i>
+            <div class="content-card p-4 h-100 d-flex align-items-center gap-3">
+                <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0"
+                     style="width:56px;height:56px;background:#fef3c7;color:#d97706">
+                    <i class="bi bi-hourglass-split fs-3"></i>
                 </div>
-                <h2 class="fw-bold mt-3 mb-1">
-                    {{ $tasks->where('is_done', false)->count() }}
-                </h2>
-                <small class="text-secondary">Tasks in progress</small>
+                <div>
+                    <div class="text-secondary small fw-semibold">Pending</div>
+                    <h2 class="fw-bold mb-0">{{ $pending }}</h2>
+                </div>
             </div>
         </div>
 
     </div>
 
+    <div class="row g-4">
 
-    <!-- Tasks Section -->
-    <div class="content-card p-4">
+        <!-- Progress circle -->
+        <div class="col-lg-4">
+            <div class="content-card p-4 h-100 text-center">
+                <h6 class="fw-bold mb-4 text-start">Progress</h6>
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-
-            <div>
-                <h5 class="fw-bold mb-1">ALL Tasks</h5>
-                
-            </div>
-
-            <span class="badge rounded-pill px-3 py-2"
-                  style="background:#efedff;color:#7566ed">
-                {{ $tasks->count() }} Tasks
-            </span>
-
-        </div>
-
-        @forelse($tasks as $task)
-
-            <div class="border rounded-3 p-3 mb-3">
-
-                <div class="d-flex justify-content-between flex-wrap gap-3">
-
-                    <div class="d-flex align-items-center gap-3">
-
-                        <div class="rounded-3 d-flex align-items-center justify-content-center"
-                             style="width:45px;height:45px;background:#efedff;color:#7566ed">
-                            <i class="bi bi-check2-square fs-5"></i>
-                        </div>
-
-                        <div>
-                            <h6 class="fw-bold mb-2 {{ $task->is_done ? 'text-decoration-line-through text-muted' : '' }}">
-                                {{ $task->title }}
-                            </h6>
-
-                            <span class="badge {{ $task->is_done ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' }}">
-                                {{ $task->is_done ? 'Completed' : 'Pending' }}
-                            </span>
-                        </div>
-
+                <div class="mx-auto d-flex align-items-center justify-content-center rounded-circle"
+                     style="width:170px;height:170px;background:conic-gradient(#7566ed {{ $percent }}%, #efedff 0)">
+                    <div class="bg-white rounded-circle d-flex flex-column align-items-center justify-content-center"
+                         style="width:128px;height:128px">
+                        <span class="fw-bold" style="font-size:32px;color:#7566ed">{{ $percent }}%</span>
+                        <span class="text-secondary" style="font-size:11px">completed</span>
                     </div>
-
-                    <div class="text-secondary text-end" style="font-size:11px">
-                        <div>
-                            <i class="bi bi-calendar3 me-1"></i>
-                            {{ $task->created_at->timezone('Africa/Cairo')->format('d M Y') }}
-                        </div>
-
-                        <div class="mt-2">
-                            <i class="bi bi-clock me-1"></i>
-                            {{ $task->created_at->timezone('Africa/Cairo')->format('h:i A') }}
-                        </div>
-                    </div>
-
                 </div>
 
-                <hr>
+                <p class="text-secondary small mt-4 mb-0">{{ $done }} of {{ $total }} tasks done</p>
             </div>
+        </div>
 
-        @empty
+        <!-- Recent Tasks -->
+        <div class="col-lg-8">
+            <div class="content-card p-4 h-100">
 
-            <div class="text-center py-5">
-                <i class="bi bi-clipboard-x fs-1 text-secondary"></i>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h6 class="fw-bold mb-0">Recent Tasks</h6>
 
-                <h5 class="fw-bold mt-3">No Tasks Found</h5>
+                    <a href="{{ route('tasks.viewall') }}"
+                       class="text-decoration-none fw-semibold small" style="color:#7566ed">
+                        View all <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
 
-                <p class="text-secondary small">
-                    Start by creating your first task.
-                </p>
+                @forelse($recent as $task)
 
-                <a href="{{ route('tasks.view') }}" class="btn btn-primary">
-                    <i class="bi bi-plus-lg me-2"></i>
-                    Create Task
-                </a>
+                    <div class="rounded-4 p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2"
+                         style="background:#faf9ff;border-left:5px solid {{ $task->is_done ? '#22c55e' : '#7566ed' }}">
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                                 style="width:42px;height:42px;background:{{ $task->is_done ? '#dcfce7' : '#efedff' }};color:{{ $task->is_done ? '#16a34a' : '#7566ed' }}">
+                                <i class="bi {{ $task->is_done ? 'bi-check-circle-fill' : 'bi-check2-square' }}"></i>
+                            </div>
+
+                            <div>
+                                <div class="fw-bold {{ $task->is_done ? 'text-decoration-line-through text-muted' : '' }}">
+                                    {{ $task->title }}
+                                </div>
+                                <span class="text-secondary" style="font-size:12px">
+                                    <i class="bi bi-calendar3 me-1"></i>
+                                    {{ $task->created_at->timezone('Africa/Cairo')->format('d M Y') }}
+                                    <i class="bi bi-clock ms-2 me-1"></i>
+                                    {{ $task->created_at->timezone('Africa/Cairo')->format('h:i A') }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <span class="badge rounded-pill px-3 py-2 {{ $task->is_done ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' }}">
+                            {{ $task->is_done ? 'Completed' : 'Pending' }}
+                        </span>
+
+                    </div>
+
+                @empty
+
+                    <div class="text-center py-5">
+                        <i class="bi bi-clipboard-x fs-1 text-secondary"></i>
+                        <h5 class="fw-bold mt-3">No Tasks Found</h5>
+                        <p class="text-secondary small">Start by creating your first task.</p>
+                        <a href="{{ route('tasks.create') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-2"></i> Create Task
+                        </a>
+                    </div>
+
+                @endforelse
+
             </div>
-
-        @endforelse
+        </div>
 
     </div>
 

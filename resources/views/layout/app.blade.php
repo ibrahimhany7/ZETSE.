@@ -1,4 +1,9 @@
-
+@php
+    $lateTasks=auth()->user()->tasks()
+    ->where('is_done',false)
+    ->where('created_at','<',now()->subDay())
+    ->get();
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 
@@ -10,41 +15,37 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
             --primary: #7566ed;
             --primary-hover: #5e50d5;
-            --sidebar: #17172b;
+            --sidebar: #14142b;
             --bg: #f6f7fb;
             --text: #25263b;
             --muted: #9294a7;
             --border: #ececf3;
         }
 
-        * {
-            font-family: 'Inter', sans-serif;
-        }
+        * { font-family: 'Inter', sans-serif; }
 
-        body {
-            background: var(--bg);
-            color: var(--text);
-            margin: 0;
-        }
+        body { background: var(--bg); color: var(--text); margin: 0; }
 
-        /* Sidebar */
+        /* ---------- Sidebar ---------- */
 
         .sidebar {
-            width: 255px;
+            width: 260px;
             height: 100vh;
-            background: var(--sidebar);
+            background: linear-gradient(180deg, #1a1a38 0%, #12122a 100%);
             position: fixed;
             top: 0;
             left: 0;
             z-index: 1000;
-            padding: 28px 18px;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
             transition: .3s;
         }
 
@@ -52,133 +53,174 @@
             font-size: 25px;
             font-weight: 800;
             color: white;
-            padding: 0 12px;
+            padding: 0 12px 22px;
             letter-spacing: -1px;
+            border-bottom: 1px solid rgba(255,255,255,.07);
         }
 
-        .brand span {
-            color: #9286ff;
-        }
+        .brand span { color: #9286ff; }
 
         .sidebar-label {
-            color: #77788e;
+            color: #6d6e88;
             font-size: 10px;
             font-weight: 700;
-            letter-spacing: 1.5px;
-            margin: 38px 12px 14px;
+            letter-spacing: 1.6px;
+            margin: 28px 12px 10px;
         }
 
         .sidebar-link {
             display: flex;
             align-items: center;
-            gap: 13px;
-            padding: 13px 14px;
-            margin-bottom: 6px;
-            border-radius: 10px;
-            color: #a7a7bb;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            border-radius: 12px;
+            color: #a9aac0;
             text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .sidebar-link i {
+            font-size: 17px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(255,255,255,.06);
+            color: white;
+        }
+
+        .sidebar-link.active {
+            background: linear-gradient(90deg, #7566ed, #8a7dff);
+            color: white;
+            box-shadow: 0 8px 18px rgba(117,102,237,.35);
+        }
+
+        /* User card at the bottom */
+
+        .sidebar-user {
+            margin-top: auto;
+            padding: 14px;
+            border-radius: 16px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid rgba(255,255,255,.06);
+        }
+
+        .sidebar-user .avatar-sm {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: #e9e5ff;
+            color: var(--primary);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logout-btn {
+            width: 100%;
+            margin-top: 12px;
+            border: 0;
+            border-radius: 10px;
+            padding: 9px;
+            background: rgba(239,100,100,.12);
+            color: #ff8b8b;
             font-size: 13px;
             font-weight: 600;
             transition: .2s;
         }
 
-        .sidebar-link:hover,
-        .sidebar-link.active {
-            background: #302d50;
-            color: white;
+        .logout-btn:hover {
+            background: rgba(239,100,100,.22);
+            color: #ffa3a3;
         }
 
-        .sidebar-link.active {
-            box-shadow: inset 3px 0 #9286ff;
-        }
+        /* ---------- Main ---------- */
 
-        .sidebar-link i {
-            font-size: 17px;
-        }
+        .main-content { margin-left: 260px; min-height: 100vh; }
 
-        .sidebar-bottom {
-            position: absolute;
-            bottom: 25px;
-            left: 18px;
-            right: 18px;
-        }
-
-        /* Main */
-
-        .main-content {
-            margin-left: 255px;
-            min-height: 100vh;
-        }
-
-        /* Header */
+        /* ---------- Topbar ---------- */
 
         .topbar {
-            height: 80px;
-            background: white;
+            height: 76px;
+            background: rgba(255,255,255,.85);
+            backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 0 35px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
         }
 
-        .search-box {
-            width: 300px;
-            background: #f7f7fa;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 14px;
-        }
-
-        .search-box input {
-            background: transparent;
-            border: 0;
-            outline: none;
-            width: 85%;
-            font-size: 12px;
-        }
+        .topbar-hello { font-size: 12px; color: var(--muted); }
+        .topbar-title { font-size: 17px; font-weight: 700; line-height: 1.2; }
 
         .topbar-icon {
-            width: 40px;
-            height: 40px;
+            width: 42px;
+            height: 42px;
             border: 1px solid var(--border);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #77798b;
-            position: relative;
-        }
-
-        .notification-dot {
-            width: 7px;
-            height: 7px;
-            background: #ef6464;
-            border-radius: 50%;
-            position: absolute;
-            top: 8px;
-            right: 8px;
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            background: #e9e5ff;
-            color: var(--primary);
+            background: white;
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
+            color: #6f7185;
+            position: relative;
+            transition: .2s;
+        }
+
+        .topbar-icon:hover { background: #f3f1ff; color: var(--primary); }
+
+        .notification-dot {
+            width: 8px;
+            height: 8px;
+            background: #ef6464;
+            border: 2px solid white;
+            border-radius: 50%;
+            position: absolute;
+            top: 8px;
+            right: 9px;
+            box-sizing: content-box;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 14px 5px 5px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 14px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .user-pill:hover { background: #f8f7ff; }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #8f82ff, #6254e0);
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-weight: 800;
+            font-size: 14px;
         }
 
-        /* Content */
+        /* ---------- Content ---------- */
 
-        .content-wrapper {
-            padding: 35px;
-            max-width: 1450px;
-            margin: auto;
-        }
+        .content-wrapper { padding: 35px; max-width: 1450px; margin: auto; }
 
         .btn-primary {
             background: var(--primary);
@@ -195,36 +237,19 @@
         .content-card {
             background: white;
             border: 1px solid var(--border);
-            border-radius: 15px;
+            border-radius: 16px;
         }
 
-        /* Mobile */
+        /* ---------- Mobile ---------- */
 
-        .mobile-menu {
-            display: none;
-        }
-
-        .sidebar-overlay {
-            display: none;
-        }
+        .mobile-menu { display: none; }
+        .sidebar-overlay { display: none; }
 
         @media(max-width: 991px) {
-
-            .sidebar {
-                transform: translateX(-100%);
-            }
-
-            .sidebar.show {
-                transform: translateX(0);
-            }
-
-            .main-content {
-                margin-left: 0;
-            }
-
-            .mobile-menu {
-                display: flex;
-            }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .mobile-menu { display: flex; }
 
             .sidebar-overlay.show {
                 display: block;
@@ -234,18 +259,27 @@
                 z-index: 999;
             }
 
-            .content-wrapper {
-                padding: 25px 18px;
-            }
-
-            .topbar {
-                padding: 0 18px;
-            }
-
-            .search-box {
-                display: none;
-            }
+            .content-wrapper { padding: 25px 18px; }
+            .topbar { padding: 0 18px; }
         }
+
+        @keyframes bellShake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(15deg); }
+  40% { transform: rotate(-15deg); }
+  60% { transform: rotate(10deg); }
+  80% { transform: rotate(-10deg); }
+}
+.bell-ring { display: inline-block; animation: bellShake 1s infinite; }
+
+.dropdown-toggle::after {
+    display: none;
+}
+
+.dropdown-menu {
+    max-height: 400px;
+    overflow-y: auto;
+}
     </style>
 
     @stack('styles')
@@ -265,39 +299,45 @@
 
         <a href="{{ route('tasks.index') }}"
            class="sidebar-link {{ request()->routeIs('tasks.index') ? 'active' : '' }}">
-            <i class="bi bi-grid"></i>
+            <i class="bi bi-grid-1x2"></i>
             Dashboard
         </a>
 
         <a href="{{ route('tasks.viewall') }}"
-           class="sidebar-link">
+           class="sidebar-link {{ request()->routeIs('tasks.viewall') ? 'active' : '' }}">
             <i class="bi bi-list-task"></i>
             My Tasks
         </a>
 
-        <a href="{{ route('tasks.index') }}"
-           class="sidebar-link">
-            <i class="bi bi-check2-circle"></i>
-            Completed
-        </a>
+     
 
         <div class="sidebar-label">PREFERENCES</div>
 
-        <a href="#" class="sidebar-link">
+        <a href="{{ route('profile.edit') }}"
+           class="sidebar-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
             <i class="bi bi-gear"></i>
             Settings
         </a>
 
-        <div class="sidebar-bottom">
-            <div class="p-3 rounded-3" style="background:#25243e">
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <i class="bi bi-stars text-warning"></i>
-                    <span class="text-white fw-bold small">Stay Productive</span>
+        <div class="sidebar-user mt-4">
+            <div class="d-flex align-items-center gap-2">
+                <div class="avatar-sm">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                <div style="min-width:0">
+                    <div class="text-white fw-bold text-truncate" style="font-size:13px">
+                        {{ auth()->user()->name }}
+                    </div>
+                    <div class="text-truncate" style="font-size:11px;color:#8b8ca6">
+                        {{ auth()->user()->email }}
+                    </div>
                 </div>
-                <p class="mb-0" style="font-size:11px;color:#aaa9c0">
-                    Organize your day and achieve your goals.
-                </p>
             </div>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="logout-btn">
+                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                </button>
+            </form>
         </div>
 
     </aside>
@@ -311,35 +351,89 @@
         <header class="topbar">
 
             <div class="d-flex align-items-center gap-3">
-
-                <button class="btn btn-light mobile-menu"
-                        onclick="toggleSidebar()">
+                <button class="btn btn-light mobile-menu" onclick="toggleSidebar()">
                     <i class="bi bi-list fs-5"></i>
                 </button>
 
-                <div class="search-box">
-                    <i class="bi bi-search text-secondary me-2"></i>
-                    <input type="text" placeholder="Search anything...">
+                <div>
+                    <div class="topbar-hello">Welcome back 👋</div>
+                    <div class="topbar-title">{{ auth()->user()->name }}</div>
                 </div>
-
             </div>
 
             <div class="d-flex align-items-center gap-3">
 
-                <button class="btn p-0">
-                    <div class="topbar-icon">
-                        <i class="bi bi-bell"></i>
-                        <span class="notification-dot"></span>
-                    </div>
-                </button>
+            
+<div class="dropdown">
+    <button class="topbar-icon dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            style="cursor:pointer;">
 
-                <div class="d-flex align-items-center gap-2">
-                    <div class="avatar">IH</div>
-                    <div class="d-none d-sm-block">
-                        <div class="fw-bold" style="font-size:12px">My Account</div>
-                        <div class="text-secondary" style="font-size:10px">Administrator</div>
-                    </div>
+        <i class="bi bi-bell {{ $lateTasks->count() > 0 ? 'bell-ring' : '' }}"></i>
+
+        @if($lateTasks->count() > 0)
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                {{ $lateTasks->count() }}
+            </span>
+        @endif
+    </button>
+
+    <div class="dropdown-menu dropdown-menu-end shadow border-0 p-3 mt-3"
+         style="width:320px; border-radius:15px;">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0">Notifications</h6>
+            <span class="badge bg-danger">
+                {{ $lateTasks->count() }} Late
+            </span>
+        </div>
+
+        @forelse($lateTasks as $task)
+
+            <div class="p-2 mb-2 rounded-3"
+                 style="background:#f6f5ff;">
+
+                <div class="fw-semibold text-dark"
+                     style="font-size:13px;">
+                    {{ $task->title }}
                 </div>
+
+                <small class="text-danger">
+                    <i class="bi bi-clock me-1"></i>
+{{ (int) now()->diffInDays($task->created_at) }} days ago                </small>
+
+            </div>
+
+        @empty
+
+            <div class="text-center py-4">
+                <i class="bi bi-check-circle text-success fs-2"></i>
+                <p class="text-muted mb-0 mt-2">
+                    No overdue tasks!
+                </p>
+            </div>
+
+        @endforelse
+
+        <hr>
+
+        <a href="{{ route('tasks.viewall') }}"
+           class="btn btn-sm btn-primary w-100">
+            View All Tasks
+        </a>
+
+    </div>
+</div>
+
+
+                <a href="{{ route('profile.edit') }}" class="user-pill">
+                    <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                    <div class="d-none d-sm-block fw-semibold" style="font-size:13px;color:var(--text)">
+                        Profile
+                    </div>
+                </a>
 
             </div>
 
@@ -347,9 +441,7 @@
 
         <!-- Page Content -->
         <main class="content-wrapper">
-
             @yield('content')
-
         </main>
 
     </div>

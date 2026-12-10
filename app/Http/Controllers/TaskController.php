@@ -4,21 +4,26 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Task;
+use App\Models\User;
 
 class TaskController extends Controller
 {
     public function index()
     {
-        $tasks=Task::all();
+        $tasks=auth()->user()->tasks;
         return view('index', compact('tasks'));
     }
 
     public function view(){
         $status = request('status','all');
         $sort = request('sort','desc');
-        $tasks=Task::query()
+        $sreach = request('search');
+$tasks=auth()->user()->tasks()
         ->when($status=='pending',function($query){
             $query->where('is_done',0);
+        })
+        ->when($sreach,function($query)use($sreach) {
+            $query->where('title','like','%'.$sreach.'%');
         })
         ->when($status=='completed',function($query){
             $query->where('is_done',1);
@@ -42,16 +47,16 @@ public function store(Request $request)
             'title' => 'required|string|max:255',
         ]);
 
-        Task::create([
-            'title' => $request->input('title'),
-            'description' => $request->input('description'),
-        ]);
-
+      Task::create([
+    'title' => $request->input('title'),
+    'description' => $request->input('description'),
+    'user_id' => auth()->id(),
+]);
         return redirect('viewall');
     }
 
     public function done($id){
-        $task=Task::findOrFail($id);
+    $task = auth()->user()->tasks()->findOrFail($id);
         $task->is_done=true;
         $task->save();
         return redirect('viewall');
@@ -59,17 +64,17 @@ public function store(Request $request)
 
     public function show($id)
     {
-        $task = Task::findOrFail($id);
+        $task = auth()->user()->tasks()->findOrFail($id);
         return view('extra.view', compact('task'));
     }
      
     public function edit($id){
-        $task=Task::findOrFail($id);
+        $task=auth()->user()->tasks()->findOrFail($id);
         return view('extra.edit', compact('task'));
     }
 
     public function update($id){
-     $task=Task::findOrFail($id);
+     $task=auth()->user()->tasks()->findOrFail($id);
      $task->title=request('title');
      $task->description=request('description');
      $task->save(); 
@@ -78,7 +83,7 @@ public function store(Request $request)
     }
 
     public function destroy($id){
-        $task=Task::findOrFail($id);
+        $task=auth()->user()->tasks()->findOrFail($id);
         $task->delete();
         return redirect('viewall');
     }
