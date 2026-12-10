@@ -1,5 +1,7 @@
 # ZETSE
 
+**Live demo:** https://zetse-production.up.railway.app
+
 A task manager built with Laravel. Register an account, keep your own task list, mark things done and see what is still pending, all from one dashboard.
 
 Every account has its own private list: each task is tied to the user who created it, and every task query is scoped to the logged-in user.
