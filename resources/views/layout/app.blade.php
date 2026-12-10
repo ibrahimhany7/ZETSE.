@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>@yield('title', 'ZETSE Dashboard')</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -142,7 +142,7 @@
 
         /* ---------- Main ---------- */
 
-        .main-content { margin-left: 260px; min-height: 100vh; }
+        .main-content { margin-left: 260px; min-height: 100vh; display: flex; flex-direction: column; }
 
         /* ---------- Topbar ---------- */
 
@@ -220,7 +220,7 @@
 
         /* ---------- Content ---------- */
 
-        .content-wrapper { padding: 35px; max-width: 1450px; margin: auto; }
+        .content-wrapper { padding: 35px; max-width: 1450px; margin: auto; width: 100%; flex: 1; }
 
         .btn-primary {
             background: var(--primary);
@@ -238,6 +238,50 @@
             background: white;
             border: 1px solid var(--border);
             border-radius: 16px;
+        }
+
+        /* ---------- Footer ---------- */
+
+        .site-footer {
+            border-top: 1px solid var(--border);
+            background: #fff;
+            padding: 16px 35px;
+        }
+
+        .footer-brand {
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+            color: var(--text);
+        }
+
+        .footer-brand i { color: var(--primary); }
+        .footer-brand span { color: var(--primary); }
+
+        .footer-line { font-size: 12.5px; color: var(--muted); }
+        .footer-line a { color: var(--primary); font-weight: 600; text-decoration: none; }
+        .footer-line a:hover { text-decoration: underline; }
+
+        .footer-icon {
+            width: 34px;
+            height: 34px;
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #6f7185;
+            font-size: 15px;
+            transition: all .22s ease;
+        }
+
+        .footer-icon:hover {
+            background: linear-gradient(135deg, #7566ed, #8a7dff);
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(117,102,237,.35);
         }
 
         /* ---------- Mobile ---------- */
@@ -261,6 +305,7 @@
 
             .content-wrapper { padding: 25px 18px; }
             .topbar { padding: 0 18px; }
+            .site-footer { padding: 16px 18px; }
         }
 
         @keyframes bellShake {
@@ -443,6 +488,21 @@
         <main class="content-wrapper">
             @yield('content')
         </main>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="footer-brand">
+                    <i class="bi bi-grid-1x2-fill me-2"></i>ZETSE<span>.</span>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <span class="footer-line">Built by <a href="https://github.com/ibrahimhany7" target="_blank" rel="noopener">Ibrahim Hany</a></span>
+                    <a href="https://github.com/ibrahimhany7" target="_blank" rel="noopener" class="footer-icon" title="GitHub"><i class="bi bi-github"></i></a>
+                    <a href="https://instagram.com/ibrahiem__hany" target="_blank" rel="noopener" class="footer-icon" title="Instagram"><i class="bi bi-instagram"></i></a>
+                </div>
+            </div>
+        </footer>
 
     </div>
 
