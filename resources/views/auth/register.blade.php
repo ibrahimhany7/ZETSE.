@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+
 <title>Create account · ZETSE</title>
 <style>
 :root{--card:#0f1730;--line:#1e2a4a;--text:#e8ecff;--muted:#8b96b8;--brand:#5b73f2}
