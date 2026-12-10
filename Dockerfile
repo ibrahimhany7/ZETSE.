@@ -35,7 +35,7 @@ COPY --from=assets /app/public/build ./public/build
 
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
  && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
- && && chown -R www-data:www-data /var/www/html
+ && chown -R www-data:www-data /var/www/html
 
 USER www-data
 
